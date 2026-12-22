@@ -147,6 +147,17 @@ python scripts/04_pretrain.py --resume checkpoints/pretrain/last.pt --max-steps 
 - `--top-k` / `--top-p` จำกัดตัวเลือกคำถัดไป
 - `--repetition-penalty` ลดการพูดวนซ้ำ
 
+## ดูการเทรนแบบสด
+
+เปิด Terminal อีกหน้าต่างระหว่างเทรน:
+
+```powershell
+python scripts/monitor.py
+```
+
+แสดง: รอบเทรน (%), เวลาที่เหลือ, loss, ความแม่น (ทายคำถัดไปถูกกี่ %), ความเร็ว token/วินาที, หน่วยความจำ GPU,
+กราฟ loss และความแม่น, ผลตรวจกับข้อมูล validation, ตัวอย่างข้อความที่โมเดลเขียน และคำเตือนอัตโนมัติ (overfit, loss พัง, การเทรนค้าง)
+
 ## อ่านค่า loss
 
 - `loss` ลดลงเรื่อย ๆ = กำลังเรียนรู้
