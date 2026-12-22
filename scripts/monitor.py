@@ -90,6 +90,8 @@ def render(run_dir: Path) -> str:
         p = json.loads(prog_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return "กำลังอ่านข้อมูล..."
+    if p.get("stage") == "tokenizer":
+        return render_tokenizer(p, run_dir)
     train, evals = read_log(run_dir / "log.jsonl")
 
     step, max_steps = p.get("step", 0), p.get("max_steps", 1)
@@ -139,6 +141,30 @@ def render(run_dir: Path) -> str:
         out.extend("  " + t for t in tips)
     out.append("")
     out.append(D + f"อัปเดต {datetime.now():%H:%M:%S} | Ctrl+C เพื่อออก (การเทรนยังทำงานต่อ)" + X)
+    return "\n".join(out)
+
+
+def render_tokenizer(p: dict, run_dir: Path) -> str:
+    done, total = p.get("done", 0), max(p.get("total", 1), 1)
+    frac = done / total
+    elapsed = time.time() - p.get("start_time", time.time()) if p.get("status") == "running" else p.get("elapsed", 0)
+    # ช่วงแรกคำที่เจอบ่อยเรียนช้ากว่า ช่วงหลังเร็วขึ้น ETA จึงเป็นค่าประมาณสูงสุด
+    eta = elapsed / frac * (1 - frac) if frac > 0.01 else None
+    status = G + "เสร็จแล้ว" + X if p.get("status") == "done" else C + "กำลังเทรน" + X
+    out = [
+        f"{B}{p.get('model', 'WAVE')}{X}  | ขั้น: {B}tokenizer (สร้างคลังคำ){X} | {status} | ใช้ CPU",
+        D + str(run_dir) + X,
+        "",
+        f"กำลังทำ   {p.get('phase')}",
+        f"คำที่เรียน {bar(frac)} {frac * 100:5.1f}%   {done:,} / {total:,} คำใหม่",
+        f"ขนาดคลัง  {p.get('vocab_now', 0):,} / {p.get('vocab_target', 0):,} token | ข้อความ {p.get('chars', 0):,} ตัวอักษร",
+        f"เวลา      ผ่านไป {fmt_time(elapsed)}" + (f" | เหลือไม่เกินประมาณ {fmt_time(eta)}" if eta else ""),
+    ]
+    if p.get("recent_pieces"):
+        out += ["", f"{B}คำ/ชิ้นคำที่เพิ่งเรียนได้{X}", "  " + "  ".join(repr(x) for x in p["recent_pieces"])]
+    if p.get("status") == "running" and time.time() - p.get("updated", time.time()) > 120:
+        out += ["", Y + "ยังไม่มีอัปเดตเกิน 2 นาที: ช่วงแรกอาจช้าเพราะคำที่พบบ่อยมาก รอได้" + X]
+    out += ["", D + f"อัปเดต {datetime.now():%H:%M:%S} | Ctrl+C เพื่อออก (การเทรนยังทำงานต่อ)" + X]
     return "\n".join(out)
 
 
