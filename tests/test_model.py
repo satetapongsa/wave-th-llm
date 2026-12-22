@@ -1,7 +1,7 @@
 import torch
 
-from thaigpt.config import model_config_from_preset
-from thaigpt.model import GPT
+from wavelm.config import model_config_from_preset
+from wavelm.model import GPT
 
 
 def tiny_model():

@@ -1,5 +1,5 @@
-from thaigpt.data import ChatLoader, format_chat
-from thaigpt.tokenizer import ThaiTokenizer
+from wavelm.data import ChatLoader, format_chat
+from wavelm.tokenizer import ThaiTokenizer
 
 
 def make_tok():

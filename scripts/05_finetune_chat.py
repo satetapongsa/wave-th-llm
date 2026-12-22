@@ -16,9 +16,9 @@ import torch
 
 import _path  # noqa: F401
 from _path import ROOT
-from thaigpt.data import ChatLoader, load_chat_jsonl
-from thaigpt.tokenizer import ThaiTokenizer
-from thaigpt.trainer import load_model, pick_device, train_loop
+from wavelm.data import ChatLoader, load_chat_jsonl
+from wavelm.tokenizer import ThaiTokenizer
+from wavelm.trainer import load_model, pick_device, train_loop
 
 
 def main() -> None:

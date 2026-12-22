@@ -11,6 +11,7 @@ from pathlib import Path
 
 import torch
 
+from . import MODEL_NAME, MODEL_VERSION
 from .config import ModelConfig
 from .model import GPT
 
@@ -41,6 +42,8 @@ def save_checkpoint(path: Path, model: GPT, optimizer, step: int, extra: dict | 
             "optimizer": optimizer.state_dict() if optimizer else None,
             "model_config": asdict(model.cfg),
             "step": step,
+            "model_name": MODEL_NAME,
+            "model_version": MODEL_VERSION,
             "extra": extra or {},
         },
         path,

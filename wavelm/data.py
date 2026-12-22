@@ -13,9 +13,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from . import MODEL_FULL_NAME
 from .tokenizer import ThaiTokenizer
 
-DEFAULT_SYSTEM = "คุณคือผู้ช่วย AI ภาษาไทยที่สุภาพ ตอบสั้น กระชับ และเป็นประโยชน์"
+DEFAULT_SYSTEM = f"คุณคือ {MODEL_FULL_NAME} ผู้ช่วยภาษาไทยที่สุภาพ ตอบสั้น กระชับ และเป็นประโยชน์"
 
 
 # ---------- Pretrain ----------

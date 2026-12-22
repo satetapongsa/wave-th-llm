@@ -8,8 +8,8 @@ from pathlib import Path
 
 import _path  # noqa: F401
 from _path import ROOT
-from thaigpt.data import encode_to_bin
-from thaigpt.tokenizer import ThaiTokenizer
+from wavelm.data import encode_to_bin
+from wavelm.tokenizer import ThaiTokenizer
 
 
 def main() -> None:

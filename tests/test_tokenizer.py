@@ -1,4 +1,4 @@
-from thaigpt.tokenizer import SPECIAL_TOKENS, ThaiTokenizer
+from wavelm.tokenizer import SPECIAL_TOKENS, ThaiTokenizer
 
 TEXT = (
     "สวัสดีครับ วันนี้อากาศดีมาก เราไปเที่ยวทะเลกันเถอะ "

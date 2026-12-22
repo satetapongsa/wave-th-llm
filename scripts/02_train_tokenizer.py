@@ -10,7 +10,7 @@ import time
 
 import _path  # noqa: F401
 from _path import ROOT
-from thaigpt.tokenizer import ThaiTokenizer
+from wavelm.tokenizer import ThaiTokenizer
 
 
 def main() -> None:

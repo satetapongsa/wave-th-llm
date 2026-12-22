@@ -15,9 +15,9 @@ import torch
 
 import _path  # noqa: F401
 from _path import ROOT
-from thaigpt.data import format_chat
-from thaigpt.tokenizer import ThaiTokenizer
-from thaigpt.trainer import load_model, pick_device
+from wavelm.data import format_chat
+from wavelm.tokenizer import ThaiTokenizer
+from wavelm.trainer import load_model, pick_device
 
 
 def stream(model, tok, ids, args, stop_ids) -> str:
@@ -61,9 +61,10 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     device = pick_device()
     tok = ThaiTokenizer.load(args.tokenizer)
-    model, _ = load_model(Path(args.model), device)
+    model, ckpt = load_model(Path(args.model), device)
     model.eval()
-    print(f"โหลดโมเดล {args.model} ({model.num_params() / 1e6:.1f}M พารามิเตอร์) บน {device}")
+    name = f"{ckpt.get('model_name', 'WAVE')} {ckpt.get('model_version', '?')}"
+    print(f"{name} | {args.model} ({model.num_params() / 1e6:.1f}M พารามิเตอร์) บน {device}")
     print("พิมพ์ /exit เพื่อออก, /reset เพื่อเริ่มใหม่\n")
 
     history: list[dict] = []
@@ -88,7 +89,7 @@ def main() -> None:
 
         if args.mode == "complete":
             ids = tok.encode(user, allow_special=False)
-            sys.stdout.write("โมเดล: " + user)
+            sys.stdout.write("WAVE: " + user)
             stream(model, tok, ids, args, {tok.token_id("<|endoftext|>")})
             continue
 
@@ -100,7 +101,7 @@ def main() -> None:
             history.pop(first)
             ids, _ = format_chat(tok, history, add_generation_prompt=True)
         ids = ids[-(model.cfg.block_size - 1) :]
-        sys.stdout.write("โมเดล: ")
+        sys.stdout.write("WAVE: ")
         reply = stream(model, tok, ids, args, stop)
         history.append({"role": "assistant", "content": reply})
 

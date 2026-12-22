@@ -14,11 +14,11 @@ import torch
 
 import _path  # noqa: F401
 from _path import ROOT
-from thaigpt.config import PRESETS, model_config_from_preset
-from thaigpt.data import PretrainLoader
-from thaigpt.model import GPT
-from thaigpt.tokenizer import ThaiTokenizer
-from thaigpt.trainer import load_model, pick_device, train_loop
+from wavelm.config import PRESETS, model_config_from_preset
+from wavelm.data import PretrainLoader
+from wavelm.model import GPT
+from wavelm.tokenizer import ThaiTokenizer
+from wavelm.trainer import load_model, pick_device, train_loop
 
 
 def main() -> None:

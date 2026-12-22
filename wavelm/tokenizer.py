@@ -179,7 +179,7 @@ class ThaiTokenizer:
     # ---------- บันทึก / โหลด ----------
     def save(self, path: str | Path) -> None:
         data = {
-            "type": "thaigpt-byte-bpe",
+            "type": "wave-byte-bpe",
             "merges": [[a, b] for (a, b) in self.merges],
             "special": list(self.special),
         }
