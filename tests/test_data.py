@@ -28,6 +28,6 @@ def test_generation_prompt_ends_with_assistant():
 def test_chat_loader_batch_shapes():
     tok = make_tok()
     convs = [[{"role": "user", "content": "สวัสดี"}, {"role": "assistant", "content": "ยินดีที่ได้รู้จัก"}]] * 3
-    x, y = ChatLoader(tok, convs, block_size=64, batch_size=4, device="cpu").batch()
+    x, y = ChatLoader(tok, convs, block_size=512, batch_size=4, device="cpu").batch()
     assert x.shape == y.shape and x.shape[0] == 4
     assert (y != -100).any()

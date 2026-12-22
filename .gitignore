@@ -17,3 +17,6 @@ runs/
 .env
 .DS_Store
 Thumbs.db
+
+# tokenizer ที่เทรนแล้ว (สร้างใหม่ได้จาก scripts/02_train_tokenizer.py)
+tokenizer/
