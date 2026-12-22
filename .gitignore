@@ -8,6 +8,7 @@ venv/
 # ข้อมูลใหญ่และผลการเทรน (ไม่เอาขึ้น git)
 data/raw/
 data/*.bin
+data/**/*.bin
 data/*.npy
 checkpoints/
 runs/
