@@ -20,24 +20,72 @@ DEFAULT_SYSTEM = f"คุณคือ {MODEL_FULL_NAME} ผู้ช่วยภ
 
 
 # ---------- Pretrain ----------
-def encode_to_bin(tok: ThaiTokenizer, text_path: Path, out_dir: Path, val_ratio: float = 0.02) -> dict:
-    """เข้ารหัสไฟล์ข้อความทีละบรรทัด แล้วบันทึกเป็น train.bin / val.bin (uint16)"""
-    eot = tok.token_id("<|endoftext|>")
+_worker_tok: ThaiTokenizer | None = None
+
+
+def _init_worker(tok_path: str) -> None:
+    global _worker_tok
+    _worker_tok = ThaiTokenizer.load(tok_path)
+
+
+def _encode_lines(lines: list[str]) -> np.ndarray:
+    eot = _worker_tok.token_id("<|endoftext|>")
     ids: list[int] = []
+    for line in lines:
+        ids.extend(_worker_tok.encode(line, allow_special=False))
+        ids.append(eot)
+    return np.array(ids, dtype=np.uint16)
+
+
+def _line_batches(text_path: Path, size: int = 2000):
+    batch: list[str] = []
     with open(text_path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
-                ids.extend(tok.encode(line, allow_special=False))
-                ids.append(eot)
-    if tok.vocab_size > 65535:
+                batch.append(line)
+                if len(batch) == size:
+                    yield batch
+                    batch = []
+    if batch:
+        yield batch
+
+
+def encode_to_bin(tok_path: Path, text_path: Path, out_dir: Path, val_ratio: float = 0.02, workers: int = 1) -> dict:
+    """เข้ารหัสไฟล์ข้อความ (ใช้หลาย CPU core) แล้วเขียนลง train.bin / val.bin แบบทยอยเขียน ไม่กินแรม
+
+    ทุก ๆ 1/val_ratio ก้อน จะถูกแยกไปเป็นข้อมูล validation
+    """
+    if ThaiTokenizer.load(tok_path).vocab_size > 65535:
         raise ValueError("vocab ใหญ่เกิน uint16")
-    arr = np.array(ids, dtype=np.uint16)
-    n_val = max(int(len(arr) * val_ratio), 1)
     out_dir.mkdir(parents=True, exist_ok=True)
-    arr[:-n_val].tofile(out_dir / "train.bin")
-    arr[-n_val:].tofile(out_dir / "val.bin")
-    return {"tokens": len(arr), "train": len(arr) - n_val, "val": n_val}
+    every = max(2, round(1 / val_ratio)) if val_ratio > 0 else 0
+    counts = {"train": 0, "val": 0}
+
+    def run(results):
+        with open(out_dir / "train.bin", "wb") as ft, open(out_dir / "val.bin", "wb") as fv:
+            for i, arr in enumerate(results):
+                is_val = every and i % every == every - 1
+                (fv if is_val else ft).write(arr.tobytes())
+                counts["val" if is_val else "train"] += len(arr)
+                if i % 50 == 0:
+                    print(f"  ก้อน {i:,} | {counts['train'] + counts['val']:,} tokens", flush=True)
+
+    if workers > 1:
+        import multiprocessing as mp
+
+        with mp.Pool(workers, initializer=_init_worker, initargs=(str(tok_path),)) as pool:
+            run(pool.imap(_encode_lines, _line_batches(text_path), chunksize=1))
+    else:
+        _init_worker(str(tok_path))
+        run(map(_encode_lines, _line_batches(text_path)))
+    if counts["val"] == 0:  # ข้อมูลน้อยมาก: แบ่งท้าย train มาเป็น val
+        data = np.fromfile(out_dir / "train.bin", dtype=np.uint16)
+        n_val = max(int(len(data) * max(val_ratio, 0.01)), 1)
+        data[:-n_val].tofile(out_dir / "train.bin")
+        data[-n_val:].tofile(out_dir / "val.bin")
+        counts = {"train": len(data) - n_val, "val": n_val}
+    return {"tokens": counts["train"] + counts["val"], **counts}
 
 
 class PretrainLoader:
