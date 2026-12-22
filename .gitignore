@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ข้อมูลใหญ่และผลการเทรน (ไม่เอาขึ้น git)
+data/raw/
+data/*.bin
+data/*.npy
+checkpoints/
+runs/
+*.pt
+
+# อื่น ๆ
+.env
+.DS_Store
+Thumbs.db

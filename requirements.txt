@@ -1,0 +1,7 @@
+torch>=2.3
+numpy>=1.26
+regex>=2024.0
+tqdm>=4.66
+pytest>=8.0
+# ไม่บังคับ: ใช้ดาวน์โหลด Thai Wikipedia ใน scripts/download_wiki.py
+datasets>=2.19
