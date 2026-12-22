@@ -27,7 +27,7 @@ function Invoke-Step([string]$Title, [string[]]$Arguments) {
 }
 
 if ($From -le 2) {
-    Invoke-Step "2/6 เทรน tokenizer (CPU)" @("scripts/02_train_tokenizer.py", "--input", $Corpus, "--vocab-size", $VocabSize, "--max-mb", "10")
+    Invoke-Step "2/6 เทรน tokenizer (CPU)" @("scripts/02_train_tokenizer.py", "--input", $Corpus, "--vocab-size", $VocabSize, "--max-mb", "6")
 }
 if ($From -le 3) {
     Invoke-Step "3/6 แปลงข้อความเป็น token (CPU หลาย core)" @("scripts/03_prepare_data.py", "--input", $Corpus)
