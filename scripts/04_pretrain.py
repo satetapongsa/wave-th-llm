@@ -17,6 +17,7 @@ from _path import ROOT
 from wavelm.config import PRESETS, model_config_from_preset
 from wavelm.data import PretrainLoader
 from wavelm.model import GPT
+from wavelm.sample import make_sampler
 from wavelm.tokenizer import ThaiTokenizer
 from wavelm.trainer import load_model, pick_device, train_loop
 
@@ -98,6 +99,7 @@ def main() -> None:
         optimizer_state=opt_state,
         start_step=start_step,
         run_info={"stage": "pretrain", "tokenizer": args.tokenizer},
+        sample_fn=make_sampler(tok, ["ประเทศไทย", "ภาษาไทยเป็น", "วันนี้อากาศ"], chat=False),
     )
 
 

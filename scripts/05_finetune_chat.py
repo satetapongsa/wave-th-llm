@@ -17,6 +17,7 @@ import torch
 import _path  # noqa: F401
 from _path import ROOT
 from wavelm.data import ChatLoader, load_chat_jsonl
+from wavelm.sample import make_sampler
 from wavelm.tokenizer import ThaiTokenizer
 from wavelm.trainer import load_model, pick_device, train_loop
 
@@ -82,6 +83,7 @@ def main() -> None:
         save_every=args.save_every,
         device=device,
         run_info={"stage": "chat", "tokenizer": args.tokenizer, "base": args.base},
+        sample_fn=make_sampler(tok, ["สวัสดี", "คุณชื่ออะไร", "12 + 7 เท่ากับเท่าไหร่", "8 × 6 ได้เท่าไร"], chat=True),
     )
 
 
