@@ -63,11 +63,14 @@ class ThaiTokenizer:
         return self.special[name]
 
     # ---------- เทรน ----------
-    def train(self, text: str, vocab_size: int, verbose: bool = False) -> None:
+    def train(self, text: str, vocab_size: int, verbose: bool = False, progress_cb=None) -> None:
+        """progress_cb(info: dict) ถูกเรียกเป็นระยะ เพื่อแสดงความคืบหน้า"""
+        report = progress_cb or (lambda info: None)
         n_merges = vocab_size - 256 - len(SPECIAL_TOKENS)
         if n_merges < 0:
             raise ValueError("vocab_size ต้องมากกว่า 256 + จำนวน special token")
 
+        report({"phase": "นับก้อนคำในข้อความ", "done": 0, "total": n_merges})
         chunk_counts = Counter(PRETOKENIZE_PATTERN.findall(text))
         words: list[tuple[int, ...]] = [tuple(c.encode("utf-8")) for c in chunk_counts]
         freqs: list[int] = list(chunk_counts.values())
@@ -79,6 +82,8 @@ class ThaiTokenizer:
             for p in zip(w, w[1:]):
                 pair_counts[p] += freqs[wi]
                 where[p].add(wi)
+
+        report({"phase": f"เตรียมคู่ตัวอักษร {len(pair_counts):,} คู่ จาก {len(words):,} ก้อนคำ", "done": 0, "total": n_merges})
 
         # heap แบบ lazy: เก็บ (-count, pair) แล้วทิ้งรายการที่ค่าเก่าไม่ตรงตอน pop
         heap = [(-c, p) for p, c in pair_counts.items()]
@@ -123,9 +128,11 @@ class ThaiTokenizer:
             pair_counts.pop(pair, None)
             where.pop(pair, None)
 
-            if verbose and (k % 500 == 0 or k == n_merges - 1):
+            if k % 50 == 0 or k == n_merges - 1:
                 piece = self.vocab[new_id].decode("utf-8", errors="replace")
-                print(f"merge {k + 1}/{n_merges}: {piece!r} (เจอ {count} ครั้ง)")
+                report({"phase": "เรียนคำใหม่", "done": k + 1, "total": n_merges, "piece": piece, "count": count})
+                if verbose and (k % 500 == 0 or k == n_merges - 1):
+                    print(f"merge {k + 1}/{n_merges}: {piece!r} (เจอ {count} ครั้ง)", flush=True)
 
         self._set_special(SPECIAL_TOKENS)
 
