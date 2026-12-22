@@ -72,7 +72,56 @@ class ThaiTokenizer:
 
         report({"phase": "นับก้อนคำในข้อความ", "done": 0, "total": n_merges})
         chunk_counts = Counter(PRETOKENIZE_PATTERN.findall(text))
-        words: list[tuple[int, ...]] = [tuple(c.encode("utf-8")) for c in chunk_counts]
+
+        self.merges = {}
+        self.vocab = {i: bytes([i]) for i in range(256)}
+
+        # ทางลัด: อักษรไทย 1 ตัว = 3 bytes ถ้าเริ่มจาก bytes ร้อยกว่ารอบแรกต้องไล่รวม bytes ของทุกตัวอักษร
+        # ซึ่งช้ามาก จึงสร้าง merge ของตัวอักษรที่พบบ่อยไว้ก่อน (ได้ผลเหมือน BPE ปกติ แต่เร็วกว่ามาก)
+        report({"phase": "สร้างตัวอักษรพื้นฐาน", "done": 0, "total": n_merges})
+        char_counts: Counter = Counter()
+        for chunk, c in chunk_counts.items():
+            for ch in chunk:
+                char_counts[ch] += c
+        char_id: dict[str, int] = {}
+        budget = n_merges // 4  # ใช้ vocab ไม่เกิน 1/4 กับตัวอักษร
+        for ch, c in char_counts.most_common():
+            bs = ch.encode("utf-8")
+            if len(bs) == 1:
+                continue
+            if c < 20:
+                break
+            needed, cur = 0, bs[0]
+            for j in range(1, len(bs)):
+                nxt = self.merges.get((cur, bs[j]))
+                if nxt is None:
+                    needed = len(bs) - j
+                    break
+                cur = nxt
+            if len(self.merges) + needed > budget:
+                break
+            cur = bs[0]
+            for j in range(1, len(bs)):
+                pair = (cur, bs[j])
+                if pair not in self.merges:
+                    nid = 256 + len(self.merges)
+                    self.merges[pair] = nid
+                    self.vocab[nid] = self.vocab[cur] + bytes([bs[j]])
+                cur = self.merges[pair]
+            char_id[ch] = cur
+        n_seed = len(self.merges)
+
+        def to_ids(chunk: str) -> tuple[int, ...]:
+            out: list[int] = []
+            for ch in chunk:
+                cid = char_id.get(ch)
+                if cid is None:
+                    out.extend(ch.encode("utf-8"))
+                else:
+                    out.append(cid)
+            return tuple(out)
+
+        words: list[tuple[int, ...]] = [to_ids(c) for c in chunk_counts]
         freqs: list[int] = list(chunk_counts.values())
 
         # นับคู่ทั้งหมด + จำว่าคู่ไหนอยู่ในคำไหน (ทำให้ merge เร็วขึ้นมาก)
@@ -89,9 +138,8 @@ class ThaiTokenizer:
         heap = [(-c, p) for p, c in pair_counts.items()]
         heapq.heapify(heap)
 
-        self.merges = {}
-        self.vocab = {i: bytes([i]) for i in range(256)}
-        for k in range(n_merges):
+        k = n_seed
+        while k < n_merges:
             pair, count = None, 0
             while heap:
                 neg, p = heapq.heappop(heap)
@@ -100,9 +148,14 @@ class ThaiTokenizer:
                     break
             if pair is None or count < 2:
                 break
-            new_id = 256 + k
-            self.merges[pair] = new_id
-            self.vocab[new_id] = self.vocab[pair[0]] + self.vocab[pair[1]]
+            if pair in self.merges:
+                # คู่นี้มีอยู่แล้วจากขั้นตัวอักษร (เจอใน bytes ของตัวอักษรที่ไม่ค่อยพบ) ใช้ id เดิม
+                new_id = self.merges[pair]
+            else:
+                new_id = 256 + k
+                self.merges[pair] = new_id
+                self.vocab[new_id] = self.vocab[pair[0]] + self.vocab[pair[1]]
+                k += 1
 
             for wi in list(where[pair]):
                 old = words[wi]
