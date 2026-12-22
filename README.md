@@ -10,7 +10,7 @@ License: [MIT](LICENSE) © 2026 satetapongsa
 | เวอร์ชัน | สถานะ | สิ่งที่เพิ่ม |
 |---|---|---|
 | **WAVE 1.0** | กำลังพัฒนา | รุ่นแรก: tokenizer ไทย, pretrain, แชทพื้นฐาน, คณิตศาสตร์พื้นฐาน |
-| WAVE 1.1 | แผน | ข้อมูลไทยมากขึ้น ความรู้ทั่วไปดีขึ้น |
+| WAVE 1.1 | เตรียมแล้ว | เน้นคุยได้: บทสนทนา 8,000 + ถาม-ตอบความรู้ 25,000 + คณิตศาสตร์ง่าย 4,000 |
 | WAVE 1.2 | แผน | คณิตศาสตร์หลายขั้น แสดงวิธีคิด |
 
 พัฒนาใหญ่หนึ่งครั้ง = ขยับเวอร์ชัน 1.0 → 1.1 → 1.2 … ทุกอย่างเทรนเองทั้งหมด รายละเอียดดูที่ [CHANGELOG.md](CHANGELOG.md)
@@ -146,6 +146,15 @@ python scripts/04_pretrain.py --resume checkpoints/pretrain/last.pt --max-steps 
 - `--temperature` ต่ำ = ตอบตรง ๆ ซ้ำ ๆ, สูง = สร้างสรรค์แต่มั่วง่าย
 - `--top-k` / `--top-p` จำกัดตัวเลือกคำถัดไป
 - `--repetition-penalty` ลดการพูดวนซ้ำ
+
+## เทรน WAVE 1.1 (หลังจาก 1.0 เสร็จ)
+
+```powershell
+.\scripts\train_wave_1_1.ps1
+```
+```powershell
+python scripts/06_chat.py --model checkpoints/chat-1.1/best.pt
+```
 
 ## ดูการเทรนแบบสด
 
