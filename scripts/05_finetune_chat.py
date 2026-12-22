@@ -41,6 +41,7 @@ def main() -> None:
     ap.add_argument("--save-every", type=int, default=200)
     ap.add_argument("--val-ratio", type=float, default=0.1)
     ap.add_argument("--seed", type=int, default=1337)
+    ap.add_argument("--model-version", default=None, help="เลขเวอร์ชันที่จะบันทึก เช่น 1.1 (ไม่ใส่ = ตาม wavelm)")
     args = ap.parse_args()
 
     random.seed(args.seed)
@@ -82,7 +83,8 @@ def main() -> None:
         eval_steps=args.eval_steps,
         save_every=args.save_every,
         device=device,
-        run_info={"stage": "chat", "tokenizer": args.tokenizer, "base": args.base},
+        run_info={"stage": "chat", "tokenizer": args.tokenizer, "base": args.base,
+                  **({"model_version": args.model_version} if args.model_version else {})},
         sample_fn=make_sampler(tok, ["สวัสดี", "คุณชื่ออะไร", "12 + 7 เท่ากับเท่าไหร่", "8 × 6 ได้เท่าไร"], chat=True),
     )
 

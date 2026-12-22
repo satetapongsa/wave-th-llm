@@ -44,7 +44,7 @@ def save_checkpoint(path: Path, model: GPT, optimizer, step: int, extra: dict | 
             "model_config": asdict(model.cfg),
             "step": step,
             "model_name": MODEL_NAME,
-            "model_version": MODEL_VERSION,
+            "model_version": (extra or {}).get("model_version", MODEL_VERSION),
             "extra": extra or {},
         },
         path,
@@ -100,7 +100,7 @@ def train_loop(
     stage = (run_info or {}).get("stage", "train")
     state: dict = {
         "stage": stage,
-        "model": f"{MODEL_NAME} {MODEL_VERSION}",
+        "model": f"{MODEL_NAME} {(run_info or {}).get('model_version', MODEL_VERSION)}",
         "params_m": round(model.num_params() / 1e6, 2),
         "device": torch.cuda.get_device_name(0) if device == "cuda" else device,
         "max_steps": max_steps,
