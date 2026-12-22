@@ -1,9 +1,19 @@
-# ThaiGPT — โมเดลภาษาไทยที่เทรนเองตั้งแต่ศูนย์
+# WAVE 1.0 — โมเดลภาษาไทยที่เทรนเองตั้งแต่ศูนย์
 
-สร้าง LLM ภาษาไทยของตัวเองด้วย PyTorch ล้วน ๆ ไม่ใช้โมเดลสำเร็จรูป ทุกส่วนเขียนเอง:
+**WAVE** คือ LLM ภาษาไทยของเราเอง สร้างด้วย PyTorch ล้วน ๆ ไม่ใช้โมเดลสำเร็จรูป ทุกส่วนเขียนเอง:
 tokenizer → โมเดล Transformer → pretrain → chat fine-tune → คุยได้จริง
 
 License: [MIT](LICENSE) © 2026 satetapongsa
+
+## เวอร์ชันของโมเดล
+
+| เวอร์ชัน | สถานะ | สิ่งที่เพิ่ม |
+|---|---|---|
+| **WAVE 1.0** | กำลังพัฒนา | รุ่นแรก: tokenizer ไทย, pretrain, แชทพื้นฐาน, คณิตศาสตร์พื้นฐาน |
+| WAVE 1.1 | แผน | ข้อมูลไทยมากขึ้น ความรู้ทั่วไปดีขึ้น |
+| WAVE 1.2 | แผน | คณิตศาสตร์หลายขั้น แสดงวิธีคิด |
+
+พัฒนาใหญ่หนึ่งครั้ง = ขยับเวอร์ชัน 1.0 → 1.1 → 1.2 … ทุกอย่างเทรนเองทั้งหมด รายละเอียดดูที่ [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -16,12 +26,13 @@ License: [MIT](LICENSE) © 2026 satetapongsa
 | 3 | แปลงข้อความเป็นตัวเลข (token ids) | `scripts/03_prepare_data.py` |
 | 4 | **Pretrain**: ฝึกทายคำถัดไป → โมเดลเริ่ม "พูดไทยเป็น" | `scripts/04_pretrain.py` |
 | 5 | **Chat fine-tune**: ฝึกจากบทสนทนา → โมเดล "ตอบคำถามเป็น" | `scripts/05_finetune_chat.py` |
+| 5.1 | สร้างโจทย์คณิตศาสตร์ภาษาไทยเอง ไว้สอนคิดเลข | `scripts/gen_math_data.py` |
 | 6 | คุยกับโมเดลในเทอร์มินัล | `scripts/06_chat.py` |
 
 ## โครงสร้างโปรเจค
 
 ```
-thaigpt/
+wavelm/
   tokenizer.py   Byte-level BPE ภาษาไทย (เขียนเอง)
   model.py       GPT: RMSNorm, RoPE, SwiGLU, causal attention, KV cache
   config.py      ขนาดโมเดลสำเร็จรูป (tiny / small / base / medium)
@@ -91,7 +102,10 @@ python scripts/03_prepare_data.py --input data/raw/thwiki.txt
 python scripts/04_pretrain.py --preset base --batch-size 16 --grad-accum 4 --max-steps 20000
 ```
 ```powershell
-python scripts/05_finetune_chat.py --base checkpoints/pretrain/best.pt --data data/sample/chat_th.jsonl data/my_chat.jsonl
+python scripts/gen_math_data.py --n 50000
+```
+```powershell
+python scripts/05_finetune_chat.py --base checkpoints/pretrain/best.pt --data data/sample/chat_th.jsonl data/math_th.jsonl data/my_chat.jsonl
 ```
 ```powershell
 python scripts/06_chat.py
