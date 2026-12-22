@@ -29,13 +29,13 @@ class ModelConfig:
 
 # ขนาดสำเร็จรูป: เริ่มจาก tiny ไล่ขึ้นไปตามแรง GPU
 PRESETS: dict[str, dict] = {
-    # ~1M พารามิเตอร์ ใช้ทดสอบว่าโค้ดทำงาน (CPU ก็ได้)
+    # ~2.5M พารามิเตอร์ (ที่ vocab 16000) ใช้ทดสอบว่าโค้ดทำงาน (CPU ก็ได้)
     "tiny": dict(block_size=128, n_layer=2, n_head=4, n_embd=128),
-    # ~10M เทรนบน CPU/GPU เล็กได้ เริ่มพูดเป็นประโยค
+    # ~17M เทรนบน CPU/GPU เล็กได้ เริ่มพูดเป็นประโยค
     "small": dict(block_size=256, n_layer=6, n_head=6, n_embd=384),
-    # ~40M เหมาะกับ GPU 8GB
+    # ~34M เหมาะกับ GPU 8GB
     "base": dict(block_size=512, n_layer=8, n_head=8, n_embd=512),
-    # ~110M ต้องใช้ข้อมูลเยอะ (หลายร้อย MB ขึ้นไป) และเวลาเทรนนาน
+    # ~97M ต้องใช้ข้อมูลเยอะ (หลายร้อย MB ขึ้นไป) และเวลาเทรนนาน
     "medium": dict(block_size=1024, n_layer=12, n_head=12, n_embd=768),
 }
 
