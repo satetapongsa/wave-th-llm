@@ -8,13 +8,13 @@
 """
 
 import argparse
-import json
 import time
 from pathlib import Path
 
 import _path  # noqa: F401
 from _path import ROOT
 from wavelm import MODEL_FULL_NAME
+from wavelm.progress import write_progress
 from wavelm.tokenizer import ThaiTokenizer
 
 
@@ -56,9 +56,7 @@ def main() -> None:
             "updated": time.time(),
             "chars": len(text),
         }
-        tmp = prog_dir / "progress.tmp"
-        tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(prog_dir / "progress.json")
+        write_progress(prog_dir / "progress.json", state)
         if done and done % 500 < 50:
             print(f"  [{done / total * 100:5.1f}%] เรียนคำแล้ว {done:,}/{total:,} | ล่าสุด {info.get('piece')!r}", flush=True)
         elif not done:
@@ -68,9 +66,11 @@ def main() -> None:
     tok.train(text, args.vocab_size, progress_cb=on_progress)
     tok.save(args.out)
 
-    state = json.loads((prog_dir / "progress.json").read_text(encoding="utf-8"))
-    state.update(status="done", phase="เสร็จแล้ว", updated=time.time(), elapsed=time.time() - t0)
-    (prog_dir / "progress.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    state = {"stage": "tokenizer", "model": MODEL_FULL_NAME, "status": "done", "phase": "เสร็จแล้ว",
+             "done": len(tok.merges), "total": len(tok.merges), "vocab_now": tok.vocab_size,
+             "vocab_target": args.vocab_size, "recent_pieces": pieces[-12:], "start_time": t0,
+             "elapsed": time.time() - t0, "updated": time.time(), "chars": len(text)}
+    write_progress(prog_dir / "progress.json", state)
     print(f"เสร็จใน {time.time() - t0:.1f}s | vocab จริง {tok.vocab_size} | บันทึกที่ {args.out}")
 
     sample = "สวัสดีครับ วันนี้อากาศดีมาก"

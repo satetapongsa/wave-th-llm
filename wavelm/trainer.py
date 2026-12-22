@@ -14,6 +14,7 @@ import torch
 from . import MODEL_NAME, MODEL_VERSION
 from .config import ModelConfig
 from .model import GPT
+from .progress import write_progress as _write_progress_file
 
 
 def pick_device() -> str:
@@ -109,9 +110,7 @@ def train_loop(
 
     def write_progress(**kv) -> None:
         state.update(kv, updated=time.time())
-        tmp = progress_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(progress_path)
+        _write_progress_file(progress_path, state)
 
     def log(entry: dict) -> None:
         with open(log_path, "a", encoding="utf-8") as f:
