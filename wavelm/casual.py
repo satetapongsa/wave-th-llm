@@ -13,6 +13,7 @@ from . import MODEL_NAME, ORG_NAME
 from .chatdata import TOPICS
 from .knowledge import FACTS
 from .typos import messy
+from .vocab import vocab_qa
 
 CASUAL: dict[str, tuple[list[str], list[str]]] = {
     "hey": (
@@ -59,18 +60,21 @@ CASUAL: dict[str, tuple[list[str], list[str]]] = {
         ["ขอโทษครับ ช่วยอธิบายเพิ่มอีกนิดได้ไหม จะลองตอบใหม่", "ขอโทษนะครับ ผมอาจเข้าใจผิด ถามอีกทีได้เลย",
          "ขอโทษครับ ผมยังเรียนรู้อยู่ บอกได้ไหมว่าอยากรู้เรื่องไหน"],
     ),
-    "weather_feel": (
-        ["ร้อนมาก", "ร้อนจัง", "ฝนตกอีกละ", "หนาวอะ", "อากาศดีจัง", "แดดแรงมาก"],
-        ["ดื่มน้ำเยอะ ๆ นะครับ ระวังร้อนเกินไป", "พกร่มไว้ด้วยนะครับ เดี๋ยวเปียก", "ใส่เสื้อหนา ๆ หน่อยนะครับ จะได้ไม่ป่วย",
-         "อากาศดีแบบนี้ออกไปเดินเล่นก็ดีนะครับ"],
-    ),
+    "hot": (["ร้อนมาก", "ร้อนจัง", "แดดแรงมาก", "ร้อนจะตายอยู่แล้ว"],
+            ["ดื่มน้ำเยอะ ๆ นะครับ ระวังร้อนเกินไป", "หาที่ร่ม ๆ พักก่อนนะครับ ดื่มน้ำเย็น ๆ ด้วย"]),
+    "rain": (["ฝนตกอีกละ", "ฝนตกหนักมาก", "ฝนตกอะ"],
+             ["พกร่มไว้ด้วยนะครับ เดี๋ยวเปียก", "ขับรถช้า ๆ ระวังถนนลื่นนะครับ"]),
+    "cold": (["หนาวอะ", "หนาวมาก", "อากาศเย็นจัง"],
+             ["ใส่เสื้อหนา ๆ หน่อยนะครับ จะได้ไม่ป่วย", "ดื่มอะไรอุ่น ๆ สักแก้วไหมครับ จะได้อุ่นขึ้น"]),
+    "nice_day": (["อากาศดีจัง", "วันนี้อากาศดี", "ฟ้าสวยมาก"],
+                 ["อากาศดีแบบนี้ออกไปเดินเล่นก็ดีนะครับ", "ดีจังครับ วันแบบนี้ทำอะไรก็สดชื่น"]),
     "ok": (
         ["โอเค", "โอเคร", "ได้", "อืม", "อือ", "เค", "รับทราบ", "ok", "จ้า", "ได้เลย"],
         ["โอเคครับ มีอะไรอีกถามได้เลย", "ได้ครับ", "ครับ ถ้ามีอะไรเพิ่มบอกได้นะ"],
     ),
     "busy_bye": (
-        ["ไปละ", "ไปก่อนนะ", "บายย", "แค่นี้แหละ", "เดี๋ยวมาคุยใหม่", "ไปนอนละ", "ฝันดี", "ไว้เจอกัน"],
-        ["บายครับ ไว้คุยกันใหม่นะ", "โอเคครับ ดูแลตัวเองด้วยนะ", "ฝันดีครับ หลับให้สบายนะ", "ไว้เจอกันครับ"],
+        ["ไปละ", "ไปก่อนนะ", "บายย", "แค่นี้แหละ", "เดี๋ยวมาคุยใหม่", "ไว้เจอกัน"],
+        ["บายครับ ไว้คุยกันใหม่นะ", "โอเคครับ ดูแลตัวเองด้วยนะ", "ไว้เจอกันครับ"],
     ),
     "where_from": (
         ["อยู่ไหนอะ", "บ้านอยู่ไหน", "เป็นคนที่ไหน"],
@@ -112,17 +116,43 @@ def _one_turn(rng: random.Random) -> tuple[str, str]:
     return rng.choice(SLANG_ASK).format(w=w), f"{w} หมายถึง {SLANG_MEANING[w]} ครับ"
 
 
-def casual_chats(n: int, seed: int = 0, messy_ratio: float = 0.6) -> list[list[dict]]:
-    """บทสนทนายาว 1-8 รอบ ผสมหัวข้อ ข้อความผู้ใช้ส่วนใหญ่ถูกทำให้เหมือนพิมพ์จริง"""
+# ถามต่อจากคำตอบก่อนหน้า: โมเดลต้องดูบริบทเดิม ไม่ใช่ตอบหัวข้อใหม่
+FOLLOW_CONFIRM = ["จริงไหม", "จริงเหรอ", "จริงดิ", "แน่ใจนะ", "ชัวร์ไหม", "จริงป่ะ"]
+FOLLOW_MORE = ["อธิบายเพิ่มหน่อย", "ขยายความหน่อย", "หมายความว่าไง", "พูดอีกทีได้ไหม", "ยังไม่เข้าใจ อธิบายอีกที"]
+FOLLOW_THANKS = ["อ๋อ เข้าใจละ", "โอเค เข้าใจแล้ว", "อ๋อ ขอบคุณ", "เคๆ"]
+
+
+def _follow_up(rng: random.Random, prev_answer: str, factual: bool) -> tuple[str, str] | None:
+    r = rng.random()
+    core = prev_answer.removesuffix("ครับ").strip()
+    if factual and r < 0.4:
+        return rng.choice(FOLLOW_CONFIRM), f"จริงครับ {core} ครับ"
+    if factual and r < 0.7:
+        return rng.choice(FOLLOW_MORE), f"ได้ครับ สรุปง่าย ๆ คือ {core} ครับ"
+    if r < 0.85:
+        return rng.choice(FOLLOW_THANKS), rng.choice(["ยินดีครับ มีอะไรถามต่อได้เลย", "ดีครับ ถ้าสงสัยตรงไหนถามได้อีกนะ"])
+    return None
+
+
+def casual_chats(n: int, seed: int = 0, messy_ratio: float = 0.35, vocab_ratio: float = 0.15) -> list[list[dict]]:
+    """บทสนทนายาว 1-8 รอบ ผสมหัวข้อ มีถามต่อจากคำตอบเดิม และบางข้อความผู้ใช้พิมพ์ผิดเล็กน้อยแบบคนจริง"""
     rng = random.Random(seed)
+    vocab_pool = vocab_qa(max(1000, n // 2), seed)
     out = []
     for _ in range(n):
         conv = []
-        for _ in range(rng.choice([1, 2, 3, 3, 4, 5, 6, 8])):
-            q, a = _one_turn(rng)
+        for _ in range(rng.choice([1, 2, 3, 3, 4, 5, 6])):
+            factual = False
+            if rng.random() < vocab_ratio:
+                q, a = (m["content"] for m in rng.choice(vocab_pool))
+                factual = True
+            else:
+                q, a = _one_turn(rng)
+                factual = any(a == f[1] for f in FACTS)
             if rng.random() < messy_ratio:
-                q = messy(q, rng)
-            conv.append({"role": "user", "content": q})
-            conv.append({"role": "assistant", "content": a})
+                q = messy(q, rng, strength=0.3)
+            conv += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
+            if rng.random() < 0.3 and (fu := _follow_up(rng, a, factual)):
+                conv += [{"role": "user", "content": fu[0]}, {"role": "assistant", "content": fu[1]}]
         out.append(conv)
     return out
