@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 
+from . import MODEL_NAME, ORG_NAME
 from .chatdata import TOPICS
 from .knowledge import FACTS
 from .typos import messy
@@ -77,7 +78,7 @@ CASUAL: dict[str, tuple[list[str], list[str]]] = {
     ),
     "age": (
         ["อายุเท่าไร", "กี่ขวบละ", "เกิดเมื่อไร"],
-        ["ผมเพิ่งถูกเทรนเสร็จเมื่อไม่นานมานี้เองครับ ยังใหม่มาก", "นับเป็นอายุไม่ได้ครับ แต่ผมเป็นเวอร์ชันใหม่ล่าสุดของ WAVE"],
+        ["ผมเพิ่งถูกเทรนเสร็จเมื่อไม่นานมานี้เองครับ ยังใหม่มาก", "นับเป็นอายุไม่ได้ครับ แต่ผมเป็น Coral เวอร์ชันใหม่ล่าสุดของค่าย WAVE"],
     ),
 }
 
@@ -95,7 +96,7 @@ SLANG_ASK = ["{w} แปลว่าอะไร", "{w} คืออะไร", 
 
 def _pick(rng: random.Random, table: dict) -> tuple[str, str]:
     qs, ans = table[rng.choice(list(table))]
-    return rng.choice(qs), rng.choice(ans).replace("{name}", "WAVE")
+    return rng.choice(qs), rng.choice(ans).replace("{name}", MODEL_NAME).replace("{org}", ORG_NAME)
 
 
 def _one_turn(rng: random.Random) -> tuple[str, str]:

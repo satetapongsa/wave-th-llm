@@ -1,4 +1,4 @@
-from wavelm import MODEL_NAME
+from wavelm import MODEL_NAME, ORG_NAME
 from wavelm.chatdata import TOPICS, small_talk, wiki_qa
 
 
@@ -12,8 +12,8 @@ def test_small_talk_alternates_roles():
 
 
 def test_identity_uses_model_name():
-    answers = " ".join(TOPICS["who"][1]).format(name=MODEL_NAME)
-    assert MODEL_NAME in answers
+    answers = " ".join(TOPICS["who"][1]).format(name=MODEL_NAME, org=ORG_NAME)
+    assert MODEL_NAME in answers and ORG_NAME in answers
 
 
 def test_wiki_qa_extracts_definitions(tmp_path):
