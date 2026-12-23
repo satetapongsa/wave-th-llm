@@ -32,7 +32,7 @@ MAX_TURNS = 40
 
 # โมเดลแชทที่เลือกได้ (key -> ไฟล์โมเดล, tokenizer) เลือกได้เฉพาะในรายการนี้เท่านั้น
 MODELS = {
-    "1.2": ("chat-1.2/best.pt", "tokenizer/thai_bpe_32k.json", "WAVE 1.2 (กันเอง)"),
+    "1.2": ("chat-1.2/best.pt", "tokenizer/thai_bpe_32k.json", "Coral 1.2"),
     "1.1": ("chat-1.1/best.pt", "tokenizer/thai_bpe_32k.json", "WAVE 1.1 (คลังคำ 32k)"),
     "1.0-big": ("chat-1.0-big/best.pt", "tokenizer/thai_bpe.json", "WAVE 1.0 (แชทชุดใหญ่)"),
     "1.0": ("chat/best.pt", "tokenizer/thai_bpe.json", "WAVE 1.0 (แชทชุดเล็ก)"),

@@ -62,7 +62,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><span>WAVE</span> โมเดลภาษาไทย</div>
+  <div class="brand"><span>WAVE</span> · Coral</div>
   <nav><button id="tab-chat" class="on">แชท</button><button id="tab-monitor">ดูการเทรน</button></nav>
   <div class="spacer"></div>
   <select id="model" title="เลือกโมเดล"></select>
@@ -103,7 +103,7 @@ function renderEmpty() {
   const log = $("log");
   log.replaceChildren();
   const box = el("div", "empty");
-  box.append(el("b", "", "คุยกับ WAVE"), el("div", "", "โมเดลภาษาไทยที่เทรนเองในเครื่องนี้ ไม่ส่งข้อมูลออกไปไหน"));
+  box.append(el("b", "", "คุยกับ Coral"), el("div", "", "โมเดลภาษาไทยที่เทรนเองในเครื่องนี้ ไม่ส่งข้อมูลออกไปไหน"));
   const chips = el("div", "chips");
   for (const s of SUGGEST) { const b = el("button", "", s); b.type = "button"; b.onclick = () => send(s); chips.append(b); }
   box.append(chips);
@@ -165,7 +165,7 @@ $("save").onclick = () => {
   const now = new Date(), pad = (n) => String(n).padStart(2, "0");
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
   const lines = [`บทสนทนากับ ${label}`, `เวลา ${now.toLocaleString("th-TH")}`, `จำนวน ${history.filter(m => m.role === "user").length} คำถาม`, ""];
-  for (const m of history) lines.push((m.role === "user" ? "คุณ: " : "WAVE: ") + m.content, "");
+  for (const m of history) lines.push((m.role === "user" ? "คุณ: " : "Coral: ") + m.content, "");
   // ส่วนท้ายเป็น JSON บรรทัดเดียว ใช้นำไปวิเคราะห์หรือแก้เป็นข้อมูลเทรนต่อได้
   lines.push("---", JSON.stringify({ model: sel.value, time: now.toISOString(), messages: history }));
   download(`wave-chat-${stamp}.txt`, "\ufeff" + lines.join("\n"), "text/plain;charset=utf-8");
@@ -187,7 +187,7 @@ const fmtTime = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.flo
 const pct = (x) => x == null ? "-" : (x * 100).toFixed(1) + "%";
 const num = (x, d = 3) => x == null ? "-" : Number(x).toFixed(d);
 const NAMES = { "pretrain": "WAVE 1.0 · pretrain", "chat": "WAVE 1.0 · แชทชุดเล็ก", "chat-1.0-big": "WAVE 1.0 · แชทชุดใหญ่",
-  "pretrain-1.1": "WAVE 1.1 · pretrain", "chat-1.1": "WAVE 1.1 · แชท", "tokenizer": "Tokenizer 16k", "tokenizer-1.1": "Tokenizer 32k" };
+  "pretrain-1.1": "WAVE 1.1 · pretrain", "chat-1.1": "WAVE 1.1 · แชท", "chat-1.2": "Coral 1.2 · แชท", "tokenizer": "Tokenizer 16k", "tokenizer-1.1": "Tokenizer 32k" };
 
 function chart(canvas, train, evals) {
   const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;

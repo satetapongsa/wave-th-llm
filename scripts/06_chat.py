@@ -102,7 +102,7 @@ def main() -> None:
             history.pop(first)
             ids, _ = format_chat(tok, history, add_generation_prompt=True)
         ids = ids[-(model.cfg.block_size - 1) :]
-        sys.stdout.write("WAVE: ")
+        sys.stdout.write(f"{ckpt.get('model_name', 'WAVE')}: ")
         reply = stream(model, tok, ids, args, stop)
         history.append({"role": "assistant", "content": reply})
 
