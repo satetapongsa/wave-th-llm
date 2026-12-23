@@ -47,8 +47,8 @@ def stream(model, tok, ids, args, stop_ids) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=str(ROOT / "checkpoints/chat/best.pt"))
-    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe.json"))
+    ap.add_argument("--model", default=str(ROOT / "checkpoints/coral-1.2/best.pt"))
+    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe_32k.json"))
     ap.add_argument("--mode", choices=["chat", "complete"], default="chat")
     ap.add_argument("--system", default=None, help="ข้อความกำหนดบุคลิกของผู้ช่วย")
     ap.add_argument("--max-new-tokens", type=int, default=200)

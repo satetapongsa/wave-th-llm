@@ -24,10 +24,10 @@ from wavelm.trainer import load_model, pick_device, train_loop
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default=str(ROOT / "checkpoints/pretrain/best.pt"))
-    ap.add_argument("--data", nargs="+", default=[str(ROOT / "data/sample/chat_th.jsonl")])
-    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe.json"))
-    ap.add_argument("--out-dir", default=str(ROOT / "checkpoints/chat"))
+    ap.add_argument("--base", default=str(ROOT / "checkpoints/coral-1.2/best.pt"))
+    ap.add_argument("--data", nargs="+", default=[str(ROOT / "data/chat_coral.jsonl")])
+    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe_32k.json"))
+    ap.add_argument("--out-dir", default=str(ROOT / "checkpoints/coral-next"))
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--grad-accum", type=int, default=1)
     ap.add_argument("--max-steps", type=int, default=1000)

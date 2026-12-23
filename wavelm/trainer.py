@@ -81,7 +81,7 @@ def train_loop(
     run_info: dict | None = None,
     sample_fn=None,
 ) -> None:
-    """ลูปเทรน: พิมพ์ผลทุก 10 step และเขียนสถานะลง out_dir/progress.json ให้ scripts/monitor.py อ่าน
+    """ลูปเทรน: พิมพ์ผลทุก 10 step และเขียนสถานะลง out_dir/progress.json ให้หน้าเว็บ (scripts/web.py) อ่าน
 
     sample_fn(model) -> str  (ไม่บังคับ) สร้างข้อความตัวอย่างตอน eval ให้เห็นว่าโมเดลเก่งขึ้นไหม
     """

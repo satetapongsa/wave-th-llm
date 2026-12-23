@@ -1,4 +1,4 @@
-"""เขียนไฟล์สถานะการเทรน (progress.json) ให้ scripts/monitor.py อ่าน"""
+"""เขียนไฟล์สถานะการเทรน (progress.json) ให้หน้าเว็บ (scripts/web.py) อ่าน"""
 
 from __future__ import annotations
 

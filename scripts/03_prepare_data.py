@@ -15,7 +15,7 @@ from wavelm.data import encode_to_bin
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True)
-    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe.json"))
+    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe_32k.json"))
     ap.add_argument("--out-dir", default=str(ROOT / "data"))
     ap.add_argument("--val-ratio", type=float, default=0.02)
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1), help="จำนวน CPU core ที่ใช้")

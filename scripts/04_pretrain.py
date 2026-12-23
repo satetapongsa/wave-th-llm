@@ -25,9 +25,9 @@ from wavelm.trainer import load_model, pick_device, train_loop
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--preset", default="small", choices=list(PRESETS))
-    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe.json"))
+    ap.add_argument("--tokenizer", default=str(ROOT / "tokenizer/thai_bpe_32k.json"))
     ap.add_argument("--data-dir", default=str(ROOT / "data"))
-    ap.add_argument("--out-dir", default=str(ROOT / "checkpoints/pretrain"))
+    ap.add_argument("--out-dir", default=str(ROOT / "checkpoints/base"))
     ap.add_argument("--resume", default=None, help="ไฟล์ last.pt เพื่อเทรนต่อ")
     # พารามิเตอร์โมเดล (ไม่ใส่ = ใช้ค่าจาก preset)
     ap.add_argument("--block-size", type=int)

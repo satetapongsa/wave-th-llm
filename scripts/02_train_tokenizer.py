@@ -4,7 +4,7 @@
   python scripts/02_train_tokenizer.py --input data/sample/thai_corpus.txt --vocab-size 2000
   python scripts/02_train_tokenizer.py --input data/raw/thwiki.txt --vocab-size 16000 --max-mb 20
 
-ดูความคืบหน้าแบบสด: python scripts/monitor.py
+ดูความคืบหน้าแบบสด: python scripts/web.py แท็บ "ดูการเทรน"
 """
 
 import argparse
@@ -21,8 +21,8 @@ from wavelm.tokenizer import ThaiTokenizer
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True)
-    ap.add_argument("--vocab-size", type=int, default=8000)
-    ap.add_argument("--out", default=str(ROOT / "tokenizer/thai_bpe.json"))
+    ap.add_argument("--vocab-size", type=int, default=32000)
+    ap.add_argument("--out", default=str(ROOT / "tokenizer/thai_bpe_32k.json"))
     ap.add_argument("--max-mb", type=float, default=30, help="ใช้ข้อความแค่กี่ MB ในการเทรน tokenizer")
     ap.add_argument("--progress-dir", default=str(ROOT / "checkpoints/tokenizer"))
     args = ap.parse_args()

@@ -1,4 +1,4 @@
-"""หน้าเว็บของ WAVE: แชทกับโมเดล และดูการเทรนแบบสด (รันในเครื่อง ไม่ส่งข้อมูลออกนอกเครื่อง)
+"""หน้าเว็บของ Coral (ค่าย WAVE): แชทกับโมเดล และดูการเทรนแบบสด (รันในเครื่อง ไม่ส่งข้อมูลออกนอกเครื่อง)
 
 ใช้:  python scripts/web.py            แล้วเปิด http://127.0.0.1:7860
       python scripts/web.py --port 8000
@@ -32,10 +32,7 @@ MAX_TURNS = 40
 
 # โมเดลแชทที่เลือกได้ (key -> ไฟล์โมเดล, tokenizer) เลือกได้เฉพาะในรายการนี้เท่านั้น
 MODELS = {
-    "1.2": ("chat-1.2/best.pt", "tokenizer/thai_bpe_32k.json", "Coral 1.2"),
-    "1.1": ("chat-1.1/best.pt", "tokenizer/thai_bpe_32k.json", "WAVE 1.1 (คลังคำ 32k)"),
-    "1.0-big": ("chat-1.0-big/best.pt", "tokenizer/thai_bpe.json", "WAVE 1.0 (แชทชุดใหญ่)"),
-    "1.0": ("chat/best.pt", "tokenizer/thai_bpe.json", "WAVE 1.0 (แชทชุดเล็ก)"),
+    "coral-1.2": ("coral-1.2/best.pt", "tokenizer/thai_bpe_32k.json", "Coral 1.2"),
 }
 
 
@@ -252,7 +249,7 @@ def main() -> None:
     engine = Engine()
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine, args.port))
     url = f"http://127.0.0.1:{args.port}"
-    print(f"WAVE เว็บพร้อมแล้ว: {url}  (ใช้ {engine.device}, กด Ctrl+C เพื่อปิด)")
+    print(f"Coral เว็บพร้อมแล้ว: {url}  (ใช้ {engine.device}, กด Ctrl+C เพื่อปิด)")
     if not args.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     try:
