@@ -221,9 +221,23 @@ class GPT(nn.Module):
 
             if stop_ids and next_id in stop_ids:
                 break
+            if _is_looping(generated + [next_id]):
+                break  # พูดวนซ้ำ หยุดก่อน
             yield next_id
             generated.append(next_id)
             if pos >= self.cfg.block_size:
                 break  # บริบทเต็มแล้ว
             logits, _ = self(torch.tensor([[next_id]], device=idx.device), kv_caches=caches, start_pos=pos)
             pos += 1
+
+
+def _is_looping(ids: list[int], max_n: int = 8, repeats: int = 3) -> bool:
+    """จริงถ้าท้ายข้อความมีชุด token ยาว 1..max_n ซ้ำติดกันอย่างน้อย repeats ครั้ง (ยกเว้น token เดียวที่ซ้ำ 3 ครั้ง ต้องซ้ำ 6)"""
+    for n in range(1, max_n + 1):
+        need = 6 if n == 1 else repeats
+        if len(ids) < n * need:
+            continue
+        tail = ids[-n:]
+        if all(ids[-n * (k + 1) : len(ids) - n * k] == tail for k in range(need)):
+            return True
+    return False

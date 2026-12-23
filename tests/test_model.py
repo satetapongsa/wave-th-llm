@@ -46,3 +46,12 @@ def test_generate_yields_tokens():
     m = tiny_model()
     out = list(m.generate(torch.tensor([[1, 2, 3]]), max_new_tokens=5))
     assert len(out) == 5
+
+
+def test_is_looping_detects_repeats():
+    from wavelm.model import _is_looping
+
+    assert _is_looping([1, 2, 3, 9, 4, 5, 4, 5, 4, 5])
+    assert _is_looping([7] * 6)
+    assert not _is_looping([7] * 5)
+    assert not _is_looping([1, 2, 3, 4, 5, 6])
