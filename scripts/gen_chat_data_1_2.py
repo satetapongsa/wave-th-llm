@@ -1,4 +1,4 @@
-"""สร้างชุดข้อมูลแชทของ WAVE 1.2: เน้นภาษาไทยกันเอง เข้าใจคำพิมพ์ผิด ภาษาวัยรุ่น และคุยต่อกันหลายรอบ
+"""สร้างชุดข้อมูลแชทของ Coral 1.2: คุยภาษาไทยให้แม่น เข้าใจคำพิมพ์ผิด คำศัพท์ไทย และคุยต่อกันหลายรอบ
 
 ไม่มีคณิตศาสตร์ในรุ่นนี้ ตัวอย่าง:
   python scripts/gen_chat_data_1_2.py
@@ -18,6 +18,7 @@ from wavelm.chatdata import gibberish, wiki_qa
 from wavelm.data import load_chat_jsonl
 from wavelm.safety import contains_banned, profanity_chats
 from wavelm.typos import messy
+from wavelm.vocab import vocab_qa
 
 
 def messy_users(convs: list[list[dict]], seed: int, ratio: float) -> list[list[dict]]:
@@ -33,7 +34,8 @@ def main() -> None:
     ap.add_argument("--gibberish", type=int, default=1000)
     ap.add_argument("--profanity", type=int, default=3000, help="สอนปฏิเสธคำหยาบ ไม่พูดมึงกู")
     ap.add_argument("--handwritten-repeat", type=int, default=10)
-    ap.add_argument("--messy-ratio", type=float, default=0.6, help="สัดส่วนข้อความผู้ใช้ที่ทำให้พิมพ์ผิด/ภาษาพูด")
+    ap.add_argument("--vocab", type=int, default=8000, help="ถาม-ตอบคำศัพท์ไทย ความหมาย ตัวอย่าง คำตรงข้าม ราชาศัพท์")
+    ap.add_argument("--messy-ratio", type=float, default=0.35, help="สัดส่วนข้อความผู้ใช้ที่ทำให้พิมพ์ผิด/ภาษาพูด")
     ap.add_argument("--wiki", default=str(ROOT / "data/raw/thwiki.txt"))
     ap.add_argument("--out", default=str(ROOT / "data/chat_v1_2.jsonl"))
     ap.add_argument("--seed", type=int, default=12)
@@ -42,6 +44,7 @@ def main() -> None:
     wiki = Path(args.wiki)
     parts = {
         "คุยกันเองหลายรอบ": casual_chats(args.casual, args.seed, args.messy_ratio),
+        "คำศัพท์ไทย": vocab_qa(args.vocab, args.seed + 1),
         "ถาม-ตอบความรู้": messy_users(wiki_qa(wiki, args.wiki_qa, args.seed), args.seed, 0.4) if wiki.exists() else [],
         "พิมพ์ไม่เข้าใจ": gibberish(args.gibberish, args.seed),
         "ปฏิเสธคำหยาบ": profanity_chats(args.profanity, args.seed),

@@ -17,10 +17,10 @@ function Invoke-Step([string]$Title, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "ขั้น '$Title' ล้มเหลว (exit $LASTEXITCODE)" }
 }
 
-Invoke-Step "1/2 สร้างข้อมูลแชท WAVE 1.2" @("scripts/gen_chat_data_1_2.py")
-Invoke-Step "2/2 Fine-tune WAVE 1.2 (GPU)" @("scripts/05_finetune_chat.py", "--base", "checkpoints/chat-1.1/best.pt",
+Invoke-Step "1/2 สร้างข้อมูลแชท Coral 1.2" @("scripts/gen_chat_data_1_2.py")
+Invoke-Step "2/2 Fine-tune Coral 1.2 (GPU)" @("scripts/05_finetune_chat.py", "--base", "checkpoints/chat-1.1/best.pt",
     "--tokenizer", "tokenizer/thai_bpe_32k.json", "--data", "data/chat_v1_2.jsonl", "--out-dir", "checkpoints/chat-1.2",
     "--model-version", "1.2", "--max-steps", $Steps, "--lr", "1.5e-4", "--batch-size", "32", "--eval-every", "250", "--val-ratio", "0.02")
 
 Write-Host ""
-Write-Host "WAVE 1.2 เสร็จแล้ว! คุยได้ที่หน้าเว็บ: python scripts/web.py" -ForegroundColor Green
+Write-Host "Coral 1.2 เสร็จแล้ว! คุยได้ที่หน้าเว็บ: python scripts/web.py" -ForegroundColor Green
