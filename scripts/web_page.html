@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAVE</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --line: #e5e5e2;
+    --accent: #1f6feb; --accent-soft: #e8f0fe; --good: #1a7f37; --warn: #b35900;
+    --font: "Leelawadee UI", "Sarabun", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--font); height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: .5px; }
+  .brand span { color: var(--accent); }
+  nav button { border: 0; background: none; font: inherit; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  main { flex: 1; min-height: 0; }
+  .view { display: none; height: 100%; }
+  .view.on { display: flex; }
+
+  /* แชท */
+  #chat { flex-direction: column; max-width: 820px; margin: 0 auto; width: 100%; }
+  #log { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 80%; padding: 10px 16px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bot.typing::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .empty { margin: auto; text-align: center; color: var(--muted); }
+  .empty b { display: block; font-size: 28px; color: var(--ink); margin-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .chips button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .chips button:hover { border-color: var(--accent); color: var(--accent); }
+  form { display: flex; gap: 8px; padding: 16px 24px 24px; }
+  textarea { flex: 1; font: inherit; resize: none; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; height: 52px; background: var(--panel); outline: none; }
+  textarea:focus { border-color: var(--accent); }
+  .btn { font: inherit; border: 0; border-radius: 14px; padding: 0 20px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  .btn.ghost { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  /* monitor */
+  #monitor { flex-direction: column; overflow-y: auto; padding: 24px; gap: 16px; max-width: 1100px; margin: 0 auto; width: 100%; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #eee; color: var(--muted); }
+  .badge.running { background: #fff3e0; color: var(--warn); }
+  .badge.done { background: #e6f4ea; color: var(--good); }
+  .bar { height: 8px; background: #eee; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0; }
+  .stat small { display: block; color: var(--muted); font-size: 13px; }
+  .stat b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  canvas { width: 100%; height: 140px; display: block; }
+  .sample { font-size: 14px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .sub { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>WAVE</span> โมเดลภาษาไทย</div>
+  <nav><button id="tab-chat" class="on">แชท</button><button id="tab-monitor">ดูการเทรน</button></nav>
+  <div class="spacer"></div>
+  <select id="model" title="เลือกโมเดล"></select>
+</header>
+<main>
+  <section id="chat" class="view on">
+    <div id="log"></div>
+    <form id="form">
+      <textarea id="input" placeholder="พิมพ์ข้อความ แล้วกด Enter (Shift+Enter ขึ้นบรรทัดใหม่)" autofocus></textarea>
+      <button class="btn ghost" type="button" id="reset" title="เริ่มบทสนทนาใหม่">ล้าง</button>
+      <button class="btn" id="send">ส่ง</button>
+    </form>
+  </section>
+  <section id="monitor" class="view"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let history = [];
+let busy = false;
+
+// ---------- แท็บ ----------
+function show(name) {
+  for (const v of ["chat", "monitor"]) {
+    $(v).classList.toggle("on", v === name);
+    $("tab-" + v).classList.toggle("on", v === name);
+  }
+  $("model").style.visibility = name === "chat" ? "visible" : "hidden";
+  if (name === "monitor") refresh();
+}
+$("tab-chat").onclick = () => show("chat");
+$("tab-monitor").onclick = () => show("monitor");
+
+// ---------- แชท ----------
+const SUGGEST = ["สวัสดี", "คุณคือใคร", "เมืองหลวงของญี่ปุ่นคืออะไร", "วิธีทำไข่เจียว", "ทำไมท้องฟ้าเป็นสีฟ้า", "12 + 9 เท่ากับเท่าไหร่"];
+function renderEmpty() {
+  const log = $("log");
+  log.replaceChildren();
+  const box = el("div", "empty");
+  box.append(el("b", "", "คุยกับ WAVE"), el("div", "", "โมเดลภาษาไทยที่เทรนเองในเครื่องนี้ ไม่ส่งข้อมูลออกไปไหน"));
+  const chips = el("div", "chips");
+  for (const s of SUGGEST) { const b = el("button", "", s); b.type = "button"; b.onclick = () => send(s); chips.append(b); }
+  box.append(chips);
+  log.append(box);
+}
+function bubble(role, text) {
+  const log = $("log");
+  if (log.querySelector(".empty")) log.replaceChildren();
+  const b = el("div", "msg " + (role === "user" ? "user" : "bot"), text);
+  log.append(b);
+  log.scrollTop = log.scrollHeight;
+  return b;
+}
+async function send(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  const model = $("model").value;
+  if (!model) { bubble("bot", "ยังไม่มีโมเดลแชทที่เทรนเสร็จ"); return; }
+  busy = true; $("send").disabled = true;
+  history.push({ role: "user", content: text });
+  bubble("user", text);
+  const b = bubble("bot", "");
+  b.classList.add("typing");
+  let reply = "";
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: history.slice(-20), temperature: 0.5 }) });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "เกิดข้อผิดพลาด"); }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      reply += dec.decode(value, { stream: true });
+      b.textContent = reply;
+      $("log").scrollTop = $("log").scrollHeight;
+    }
+    reply = reply.trim() || "(ไม่มีคำตอบ)";
+    b.textContent = reply;
+    history.push({ role: "assistant", content: reply });
+  } catch (e) {
+    b.textContent = "⚠ " + e.message;
+    history.pop();
+  } finally {
+    b.classList.remove("typing");
+    busy = false; $("send").disabled = false; $("input").focus();
+  }
+}
+$("form").onsubmit = (e) => { e.preventDefault(); const t = $("input").value; $("input").value = ""; send(t); };
+$("input").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } };
+$("reset").onclick = () => { history = []; renderEmpty(); };
+$("model").onchange = () => { history = []; renderEmpty(); };
+
+async function loadModels() {
+  const list = await fetch("/api/models").then(r => r.json()).catch(() => []);
+  const sel = $("model"), keep = sel.value;
+  sel.replaceChildren();
+  for (const m of list) { const o = el("option", "", m.label); o.value = m.key; sel.append(o); }
+  if (!list.length) { const o = el("option", "", "ยังไม่มีโมเดลแชท"); o.value = ""; sel.append(o); }
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+
+// ---------- monitor ----------
+const fmtTime = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ชม. ${m} นาที` : `${m} นาที ${s % 60} วิ`; };
+const pct = (x) => x == null ? "-" : (x * 100).toFixed(1) + "%";
+const num = (x, d = 3) => x == null ? "-" : Number(x).toFixed(d);
+const NAMES = { "pretrain": "WAVE 1.0 · pretrain", "chat": "WAVE 1.0 · แชทชุดเล็ก", "chat-1.0-big": "WAVE 1.0 · แชทชุดใหญ่",
+  "pretrain-1.1": "WAVE 1.1 · pretrain", "chat-1.1": "WAVE 1.1 · แชท", "tokenizer": "Tokenizer 16k", "tokenizer-1.1": "Tokenizer 32k" };
+
+function chart(canvas, train, evals) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const c = canvas.getContext("2d"); c.scale(dpr, dpr);
+  const pts = train.filter(p => p[1] != null);
+  if (pts.length < 2) return;
+  const all = pts.map(p => p[1]).concat(evals.map(e => e[1]).filter(v => v != null));
+  const x0 = pts[0][0], x1 = pts[pts.length - 1][0] || 1, lo = Math.min(...all), hi = Math.max(...all);
+  const X = s => 36 + (s - x0) / Math.max(1, x1 - x0) * (w - 44), Y = v => 8 + (hi - v) / Math.max(1e-6, hi - lo) * (h - 24);
+  c.font = "11px sans-serif"; c.fillStyle = "#6e6e73";
+  c.fillText(hi.toFixed(2), 0, 14); c.fillText(lo.toFixed(2), 0, h - 12);
+  c.strokeStyle = "#1f6feb"; c.lineWidth = 1.5; c.beginPath();
+  pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke();
+  c.fillStyle = "#b35900";
+  for (const e of evals) if (e[1] != null && e[0] >= x0) { c.beginPath(); c.arc(X(e[0]), Y(e[1]), 3, 0, 7); c.fill(); }
+  c.fillStyle = "#6e6e73"; c.fillText("— loss เทรน   ● loss ทดสอบ", w - 170, h - 2);
+}
+
+function card(r) {
+  const box = el("div", "card");
+  const h = el("h3", "", NAMES[r.name] || r.name);
+  const live = r.status === "running" && r.age < 180;
+  h.append(el("span", "badge " + (r.status === "done" ? "done" : live ? "running" : ""), r.status === "done" ? "เสร็จแล้ว" : live ? "กำลังเทรน" : "หยุดอยู่"));
+  box.append(h);
+  const isTok = r.stage === "tokenizer" || r.total != null && r.step == null;
+  const cur = isTok ? r.done : (r.step ?? 0) + 1, max = isTok ? r.total : r.max_steps;
+  const p = max ? Math.min(1, cur / max) : 0;
+  box.append(el("div", "sub", `${(cur || 0).toLocaleString()} / ${(max || 0).toLocaleString()} ${isTok ? "คำในคลัง" : "step"}  (${(p * 100).toFixed(1)}%)`
+    + (live && r.eta ? ` · เหลือประมาณ ${fmtTime(r.eta)}` : "")));
+  const bar = el("div", "bar"), fill = el("i"); fill.style.width = (p * 100) + "%"; bar.append(fill); box.append(bar);
+  if (!isTok) {
+    const s = el("div", "stats");
+    const add = (k, v) => { const d = el("div", "stat"); d.append(el("small", "", k), el("b", "", v)); s.append(d); };
+    add("loss เทรน", num(r.loss)); add("แม่นยำ (เทรน)", pct(r.acc));
+    add("loss ทดสอบ", num(r.val_loss)); add("แม่นยำ (ทดสอบ)", pct(r.val_acc));
+    add("loss ดีที่สุด", num(r.best_val)); add("ความเร็ว", r.tok_s ? Math.round(r.tok_s).toLocaleString() + " tok/s" : "-");
+    add("พารามิเตอร์", r.params_m ? r.params_m.toFixed(1) + "M" : "-"); add("หน่วยความจำ GPU", r.gpu_mem_gb ? r.gpu_mem_gb.toFixed(1) + " GB" : "-");
+    box.append(s);
+    const cv = el("canvas"); box.append(cv);
+    requestAnimationFrame(() => chart(cv, r.train || [], r.evals || []));
+    if (r.sample) box.append(el("div", "sample", "ตัวอย่างล่าสุด: " + r.sample));
+  } else if (r.recent_pieces) {
+    box.append(el("div", "sample", "คำล่าสุดที่เรียนได้: " + [].concat(r.recent_pieces).slice(-12).join("  ·  ")));
+  }
+  return box;
+}
+
+async function refresh() {
+  if (!$("monitor").classList.contains("on")) return;
+  const runs = await fetch("/api/progress").then(r => r.json()).catch(() => null);
+  const m = $("monitor");
+  if (!runs) { m.replaceChildren(el("div", "card", "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้")); return; }
+  runs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  m.replaceChildren(...runs.map(card));
+}
+setInterval(refresh, 3000);
+setInterval(loadModels, 30000);
+renderEmpty();
+loadModels();
+</script>
+</body>
+</html>
