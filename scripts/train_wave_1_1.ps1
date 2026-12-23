@@ -42,11 +42,11 @@ if ($From -le 2 -and $To -ge 2) {
         "--tokenizer", $Tok, "--out-dir", $Data)
 }
 if ($From -le 3 -and $To -ge 3) {
-    $pre = @("scripts/04_pretrain.py", "--preset", "base", "--tokenizer", $Tok, "--data-dir", $Data, "--out-dir", $Pre,
+    $preArgs = @("scripts/04_pretrain.py", "--preset", "base", "--tokenizer", $Tok, "--data-dir", $Data, "--out-dir", $Pre,
              "--batch-size", "16", "--grad-accum", "4", "--max-steps", $PretrainSteps,
              "--eval-every", "500", "--save-every", "500", "--dropout", "0.0")
-    if ($Resume) { $pre += @("--resume", "$Pre/last.pt") }
-    Invoke-Step "3/4 Pretrain WAVE 1.1 (GPU)" $pre
+    if ($Resume) { $preArgs += @("--resume", "$Pre/last.pt") }
+    Invoke-Step "3/4 Pretrain WAVE 1.1 (GPU)" $preArgs
 }
 if ($From -le 4 -and $To -ge 4) {
     Invoke-Step "4/4 สร้างข้อมูลแชท WAVE 1.1" @("scripts/gen_chat_data.py")
