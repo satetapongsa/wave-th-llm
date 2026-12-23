@@ -16,6 +16,7 @@ from _path import ROOT
 from wavelm.casual import casual_chats
 from wavelm.chatdata import gibberish, wiki_qa
 from wavelm.data import load_chat_jsonl
+from wavelm.safety import contains_banned, profanity_chats
 from wavelm.typos import messy
 
 
@@ -30,6 +31,7 @@ def main() -> None:
     ap.add_argument("--casual", type=int, default=40000, help="บทสนทนากันเองหลายรอบ")
     ap.add_argument("--wiki-qa", type=int, default=8000, help="ถาม-ตอบความรู้จาก Wikipedia (เก็บไว้บ้างไม่ให้ลืม)")
     ap.add_argument("--gibberish", type=int, default=1000)
+    ap.add_argument("--profanity", type=int, default=3000, help="สอนปฏิเสธคำหยาบ ไม่พูดมึงกู")
     ap.add_argument("--handwritten-repeat", type=int, default=10)
     ap.add_argument("--messy-ratio", type=float, default=0.6, help="สัดส่วนข้อความผู้ใช้ที่ทำให้พิมพ์ผิด/ภาษาพูด")
     ap.add_argument("--wiki", default=str(ROOT / "data/raw/thwiki.txt"))
@@ -42,8 +44,12 @@ def main() -> None:
         "คุยกันเองหลายรอบ": casual_chats(args.casual, args.seed, args.messy_ratio),
         "ถาม-ตอบความรู้": messy_users(wiki_qa(wiki, args.wiki_qa, args.seed), args.seed, 0.4) if wiki.exists() else [],
         "พิมพ์ไม่เข้าใจ": gibberish(args.gibberish, args.seed),
+        "ปฏิเสธคำหยาบ": profanity_chats(args.profanity, args.seed),
         "เขียนเอง": messy_users(load_chat_jsonl(ROOT / "data/sample/chat_th.jsonl") * args.handwritten_repeat, args.seed, 0.4),
     }
+    # ตัดบทสนทนาที่คำตอบมีคำหยาบทิ้ง (เช่น ข้อความจาก Wikipedia) โมเดลจะได้ไม่เคยเห็นตัวอย่างพูดหยาบ
+    for name, convs in parts.items():
+        parts[name] = [c for c in convs if not any(m["role"] == "assistant" and contains_banned(m["content"]) for m in c)]
     rows = [c for convs in parts.values() for c in convs]
     random.Random(args.seed).shuffle(rows)
     out = Path(args.out)

@@ -16,6 +16,7 @@ import torch
 import _path  # noqa: F401
 from _path import ROOT
 from wavelm.data import format_chat
+from wavelm.safety import SafeStream, censor
 from wavelm.tokenizer import ThaiTokenizer
 from wavelm.trainer import load_model, pick_device
 
@@ -24,7 +25,7 @@ def stream(model, tok, ids, args, stop_ids) -> str:
     """พิมพ์ข้อความออกมาทีละ token และรวบรวมผลลัพธ์"""
     x = torch.tensor([ids], device=next(model.parameters()).device)
     out: list[int] = []
-    printed = ""
+    safe = SafeStream()  # กรองคำหยาบออกจากคำตอบ
     for t in model.generate(
         x,
         args.max_new_tokens,
@@ -37,11 +38,11 @@ def stream(model, tok, ids, args, stop_ids) -> str:
         out.append(t)
         text = tok.decode(out, skip_special=True)
         if not text.endswith("\ufffd"):  # รอให้ตัวอักษรไทยครบ bytes ก่อนพิมพ์
-            sys.stdout.write(text[len(printed) :])
+            sys.stdout.write(safe.push(text))
             sys.stdout.flush()
-            printed = text
+    sys.stdout.write(safe.finish())
     print()
-    return tok.decode(out, skip_special=True)
+    return censor(safe.raw)
 
 
 def main() -> None:

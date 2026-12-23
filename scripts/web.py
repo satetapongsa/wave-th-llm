@@ -20,6 +20,7 @@ import torch
 import _path  # noqa: F401
 from _path import ROOT
 from wavelm.data import format_chat
+from wavelm.safety import SafeStream
 from wavelm.tokenizer import ThaiTokenizer
 from wavelm.trainer import load_model, pick_device
 
@@ -79,15 +80,19 @@ class Engine:
             stop = {tok.token_id("<|end|>"), tok.token_id("<|endoftext|>")}
             x = torch.tensor([ids], device=self.device)
             out: list[int] = []
-            sent = ""
+            safe = SafeStream()  # กรองคำหยาบออกจากคำตอบทุกครั้ง
             with torch.no_grad():
                 for t in model.generate(x, max_new, temperature=temperature, top_k=50, top_p=0.9,
                                         repetition_penalty=1.15, stop_ids=stop):
                     out.append(t)
                     text = tok.decode(out, skip_special=True)
                     if not text.endswith("\ufffd"):
-                        yield text[len(sent):]
-                        sent = text
+                        piece = safe.push(text)
+                        if piece:
+                            yield piece
+            rest = safe.finish()
+            if rest:
+                yield rest
 
 
 def read_progress() -> list[dict]:
