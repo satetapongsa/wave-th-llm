@@ -22,9 +22,6 @@ Thumbs.db
 # tokenizer ที่เทรนแล้ว (สร้างใหม่ได้จาก scripts/02_train_tokenizer.py)
 tokenizer/
 
-# ข้อมูลคณิตศาสตร์ที่สร้างอัตโนมัติ (สร้างใหม่ได้จาก scripts/gen_math_data.py)
-data/math_th.jsonl
-
 # ข้อมูลแชทที่สร้างอัตโนมัติ (สร้างใหม่ได้จาก scripts/gen_chat_data.py)
-data/chat_v1_1.jsonl
-data/chat_v1_2.jsonl
+data/chat_coral.jsonl
+data/old/
