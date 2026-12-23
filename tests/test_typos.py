@@ -24,3 +24,10 @@ def test_casual_chats_alternate_roles():
         roles = [m["role"] for m in conv]
         assert roles == ["user", "assistant"] * (len(conv) // 2)
         assert all(m["content"].strip() for m in conv)
+
+
+def test_vocab_qa_answers_contain_the_word():
+    from wavelm.vocab import vocab_qa
+
+    for conv in vocab_qa(200, seed=3):
+        assert conv[0]["role"] == "user" and conv[1]["content"].endswith("ครับ")
