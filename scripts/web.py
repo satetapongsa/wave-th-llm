@@ -217,22 +217,21 @@ def make_handler(engine: Engine, port: int):
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Transfer-Encoding", "chunked")
+            self.send_header("Connection", "close")  # ส่งทีละช่วงจนจบแล้วปิดการเชื่อมต่อ
             self.end_headers()
             try:
                 for piece in engine.reply(key, msgs, temp):
                     data = piece.encode("utf-8")
                     if data:
-                        self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+                        self.wfile.write(data)
                         self.wfile.flush()
-                self.wfile.write(b"0\r\n\r\n")
             except (BrokenPipeError, ConnectionResetError):
                 pass  # ผู้ใช้ปิดหน้าหรือกดหยุด
             except Exception as e:  # ไม่ส่งรายละเอียดภายในออกไป
                 print("chat error:", type(e).__name__, e)
                 try:
                     msg = "\n(เกิดข้อผิดพลาดในการสร้างคำตอบ)".encode("utf-8")
-                    self.wfile.write(f"{len(msg):x}\r\n".encode() + msg + b"\r\n0\r\n\r\n")
+                    self.wfile.write(msg)
                 except OSError:
                     pass
 
