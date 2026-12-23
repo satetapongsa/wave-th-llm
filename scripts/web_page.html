@@ -72,6 +72,7 @@
     <div id="log"></div>
     <form id="form">
       <textarea id="input" placeholder="พิมพ์ข้อความ แล้วกด Enter (Shift+Enter ขึ้นบรรทัดใหม่)" autofocus></textarea>
+      <button class="btn ghost" type="button" id="save" title="ดาวน์โหลดบทสนทนาเป็นไฟล์ข้อความ">ดาวน์โหลด</button>
       <button class="btn ghost" type="button" id="reset" title="เริ่มบทสนทนาใหม่">ล้าง</button>
       <button class="btn" id="send">ส่ง</button>
     </form>
@@ -152,6 +153,23 @@ async function send(text) {
 }
 $("form").onsubmit = (e) => { e.preventDefault(); const t = $("input").value; $("input").value = ""; send(t); };
 $("input").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } };
+// ---------- ดาวน์โหลดบทสนทนา ----------
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = el("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("save").onclick = () => {
+  if (!history.length) { alert("ยังไม่มีบทสนทนาให้ดาวน์โหลด"); return; }
+  const sel = $("model"), label = sel.options[sel.selectedIndex]?.textContent || sel.value;
+  const now = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const lines = [`บทสนทนากับ ${label}`, `เวลา ${now.toLocaleString("th-TH")}`, `จำนวน ${history.filter(m => m.role === "user").length} คำถาม`, ""];
+  for (const m of history) lines.push((m.role === "user" ? "คุณ: " : "WAVE: ") + m.content, "");
+  // ส่วนท้ายเป็น JSON บรรทัดเดียว ใช้นำไปวิเคราะห์หรือแก้เป็นข้อมูลเทรนต่อได้
+  lines.push("---", JSON.stringify({ model: sel.value, time: now.toISOString(), messages: history }));
+  download(`wave-chat-${stamp}.txt`, "\ufeff" + lines.join("\n"), "text/plain;charset=utf-8");
+};
 $("reset").onclick = () => { history = []; renderEmpty(); };
 $("model").onchange = () => { history = []; renderEmpty(); };
 
